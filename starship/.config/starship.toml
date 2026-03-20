@@ -1,0 +1,76 @@
+# Starship 配置
+# https://starship.rs/config/
+#
+# 主题: Catppuccin Frappé
+# https://github.com/catppuccin/starship
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# 使用 Catppuccin Frappé 色板
+palette = "catppuccin_frappe"
+
+# =============================================================================
+# 模块配置
+# =============================================================================
+
+[character]
+success_symbol = "[[󰄛](green) ❯](peach)"
+error_symbol = "[[󰄛](red) ❯](peach)"
+
+[directory]
+truncation_length = 4
+style = "bold lavender"
+
+[git_branch]
+style = "bold mauve"
+
+[git_status]
+style = "bold maroon"
+
+[cmd_duration]
+min_time = 2_000
+style = "bold yellow"
+
+[python]
+style = "bold blue"
+
+[nodejs]
+style = "bold green"
+
+[rust]
+style = "bold peach"
+
+[golang]
+style = "bold sapphire"
+
+# =============================================================================
+# Catppuccin Frappé 色板
+# =============================================================================
+
+[palettes.catppuccin_frappe]
+rosewater = "#f2d5cf"
+flamingo = "#eebebe"
+pink = "#f4b8e4"
+mauve = "#ca9ee6"
+red = "#e78284"
+maroon = "#ea999c"
+peach = "#ef9f76"
+yellow = "#e5c890"
+green = "#a6d189"
+teal = "#81c8be"
+sky = "#99d1db"
+sapphire = "#85c1dc"
+blue = "#8caaee"
+lavender = "#babbf1"
+text = "#c6d0f5"
+subtext1 = "#b5bfe2"
+subtext0 = "#a5adce"
+overlay2 = "#949cbb"
+overlay1 = "#838ba7"
+overlay0 = "#737994"
+surface2 = "#626880"
+surface1 = "#51576d"
+surface0 = "#414559"
+base = "#303446"
+mantle = "#292c3c"
+crust = "#232634"

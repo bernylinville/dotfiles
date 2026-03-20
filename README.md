@@ -1,0 +1,69 @@
+# kchou's dotfiles
+
+个人配置文件，使用 [GNU Stow](https://www.gnu.org/software/stow/) 管理 symlink。
+
+## 支持平台
+
+- macOS (arm64 / x86_64)
+- Arch Linux (计划中)
+
+## 目录结构
+
+```
+dotfiles/
+├── zsh/                        # zsh 配置（stow 包）
+│   ├── .zshrc
+│   └── .config/zsh/
+│       └── catppuccin_mocha-zsh-syntax-highlighting.zsh
+├── starship/                   # starship 配置（stow 包）
+│   └── .config/
+│       └── starship.toml
+├── install.sh                  # 安装脚本（基于 stow）
+└── README.md
+```
+
+## 主题
+
+- **提示符**：[Starship](https://starship.rs) + [Catppuccin Frappé](https://github.com/catppuccin/starship)
+- **语法高亮**：[Catppuccin Frappé](https://github.com/catppuccin/zsh-syntax-highlighting)
+
+## 前置依赖
+
+### macOS (Homebrew)
+
+```bash
+brew install stow starship \
+    zsh-completions zsh-autosuggestions \
+    zsh-history-substring-search zsh-syntax-highlighting
+```
+
+### Arch Linux (paru / pacman)
+
+```bash
+# 使用 paru（推荐，支持 AUR）
+paru -S stow starship zsh-completions zsh-autosuggestions \
+    zsh-history-substring-search zsh-syntax-highlighting
+
+# 或使用 pacman
+sudo pacman -S stow starship zsh-completions zsh-autosuggestions \
+    zsh-history-substring-search zsh-syntax-highlighting
+```
+
+## 安装
+
+```bash
+cd ~/Code/dotfiles
+./install.sh          # 安装所有模块（zsh + starship）
+./install.sh zsh      # 只安装 zsh 模块
+```
+
+## 卸载
+
+```bash
+./install.sh --uninstall        # 卸载所有模块
+./install.sh --uninstall zsh    # 只卸载 zsh 模块
+```
+
+## 本地覆盖
+
+不纳入版本控制的本地配置可以放在 `~/.zshrc.local` 中。
