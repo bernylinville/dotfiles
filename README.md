@@ -14,10 +14,11 @@ dotfiles/
 ├── zsh/                        # zsh 配置（stow 包）
 │   ├── .zshrc
 │   └── .config/zsh/
-│       └── catppuccin_mocha-zsh-syntax-highlighting.zsh
+│       └── catppuccin_frappe-zsh-syntax-highlighting.zsh
 ├── starship/                   # starship 配置（stow 包）
-│   └── .config/
-│       └── starship.toml
+│   └── .config/starship.toml
+├── ghostty/                    # ghostty 终端配置（stow 包）
+│   └── .config/ghostty/config
 ├── install.sh                  # 安装脚本（基于 stow）
 └── README.md
 ```
@@ -26,6 +27,7 @@ dotfiles/
 
 - **提示符**：[Starship](https://starship.rs) + [Catppuccin Frappé](https://github.com/catppuccin/starship)
 - **语法高亮**：[Catppuccin Frappé](https://github.com/catppuccin/zsh-syntax-highlighting)
+- **终端**：[Ghostty](https://ghostty.org) + [Catppuccin Frappé](https://github.com/catppuccin/ghostty) + Maple Mono NF CN
 
 ## 前置依赖
 
@@ -53,7 +55,7 @@ sudo pacman -S stow starship zsh-completions zsh-autosuggestions \
 
 ```bash
 cd ~/Code/dotfiles
-./install.sh          # 安装所有模块（zsh + starship）
+./install.sh          # 安装所有模块（zsh + starship + ghostty）
 ./install.sh zsh      # 只安装 zsh 模块
 ```
 
