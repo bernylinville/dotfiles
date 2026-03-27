@@ -74,11 +74,14 @@ keybind = global:super+grave_accent=toggle_quick_terminal
 window-vsync = true
 
 # 滚动回看缓冲区大小（行数）
-scrollback-limit = 10000
+scrollback-limit = 1000000
 
 # =============================================================================
 # Shell 集成
 # =============================================================================
+
+# 解决通过 SSH 登录到 linux / nas 服务器时的显示重叠、被识别为非完全功能终端的问题
+term = xterm-256color
 
 # 自动注入 shell 集成（支持光标定位、命令标记等）
 shell-integration = zsh
