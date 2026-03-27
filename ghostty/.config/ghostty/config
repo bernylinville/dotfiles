@@ -74,7 +74,7 @@ keybind = global:super+grave_accent=toggle_quick_terminal
 window-vsync = true
 
 # 滚动回看缓冲区大小（行数）
-scrollback-limit = 1000000
+scrollback-limit = 10000
 
 # =============================================================================
 # Shell 集成
