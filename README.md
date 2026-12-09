@@ -5,13 +5,16 @@
 ## 支持平台
 
 - macOS (arm64 / x86_64)
-- Arch Linux (计划中)
+- Ubuntu / WSL2 (apt)
+- Arch Linux (pacman / paru)
 
 ## 目录结构
 
 ```
 dotfiles/
 ├── zsh/                        # zsh 配置（stow 包）
+│   ├── .zshenv
+│   ├── .zprofile
 │   ├── .zshrc
 │   └── .config/zsh/
 │       └── catppuccin_frappe-zsh-syntax-highlighting.zsh
@@ -37,6 +40,22 @@ dotfiles/
 brew install stow starship \
     zsh-completions zsh-autosuggestions \
     zsh-history-substring-search zsh-syntax-highlighting
+```
+
+### Ubuntu / WSL2 (apt)
+
+```bash
+sudo apt update
+sudo apt install -y locales zsh zsh-autosuggestions zsh-syntax-highlighting starship stow
+sudo locale-gen en_US.UTF-8
+
+# Ubuntu apt 未收录以下两项，放到用户目录兜底
+mkdir -p ~/.local/share/zsh/plugins
+git clone --depth=1 https://github.com/zsh-users/zsh-history-substring-search \
+    ~/.local/share/zsh/plugins/zsh-history-substring-search
+git clone --depth=1 https://github.com/zsh-users/zsh-completions \
+    ~/.local/share/zsh/plugins/zsh-completions
+chmod -R go-w ~/.local/share/zsh/plugins
 ```
 
 ### Arch Linux (paru / pacman)

@@ -29,6 +29,8 @@ check_stow() {
         error "GNU Stow 未安装"
         if [[ "$(uname)" == "Darwin" ]]; then
             echo "  请运行: brew install stow"
+        elif command -v apt &>/dev/null; then
+            echo "  请运行: sudo apt install -y stow"
         elif command -v pacman &>/dev/null; then
             echo "  请运行: sudo pacman -S stow"
         else
