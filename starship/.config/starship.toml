@@ -17,9 +17,30 @@ palette = "catppuccin_latte"
 success_symbol = "[[󰄛](green) ❯](peach)"
 error_symbol = "[[󰄛](red) ❯](peach)"
 
+[hostname]
+ssh_only = true
+ssh_symbol = "🌐 "
+style = "bold peach"
+format = "on [$ssh_symbol$hostname]($style) "
+
 [directory]
 truncation_length = 4
 style = "bold lavender"
+
+[kubernetes]
+disabled = false
+symbol = "☸ "
+style = "bold blue"
+format = '[$symbol$context(\($namespace\))]($style) '
+detect_env_vars = ['KUBECONFIG']
+
+[[kubernetes.contexts]]
+context_pattern = '.*(ro|readonly).*'
+style = "bold green"
+
+[[kubernetes.contexts]]
+context_pattern = '.*(prod|prd).*'
+style = "bold red"
 
 [git_branch]
 style = "bold mauve"

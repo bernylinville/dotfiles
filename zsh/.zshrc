@@ -22,6 +22,19 @@ setopt INTERACTIVE_COMMENTS   # 交互式命令行允许 # 注释
 setopt HIST_IGNORE_SPACE      # 空格开头的命令不入历史（凭据防泄漏）
 setopt EXTENDED_HISTORY       # 历史带时间戳
 
+# 目录导航增强（原生 0 开销：直接输目录名进入、cd -<Tab> 选目录栈）
+setopt AUTO_CD
+setopt AUTO_PUSHD
+setopt PUSHD_IGNORE_DUPS
+setopt PUSHD_SILENT
+
+# 自动屏蔽含常见凭据关键字的命令落盘（忽略大小写，HIST_IGNORE_SPACE 的自动兜底）
+zshaddhistory() {
+    local line="${(L)1}"
+    [[ "$line" == *(password|passwd|token|secret|api_key|api-key|access_key|authorization:*|bearer\ )* ]] && return 1
+    return 0
+}
+
 # Glob 行为：未匹配时不报错，像 bash 一样传递原始字符串
 unsetopt NOMATCH
 
@@ -102,6 +115,12 @@ elif [[ -d /usr/share/zsh/plugins ]]; then
     _plugin_base="/usr/share/zsh/plugins"
 fi
 
+# 用户级静态补全目录（例如 Linux/WSL 上离线生成的 _mise/_uv/_gh/_kubectl/_helm）
+if [[ -d "$HOME/.local/share/zsh/completions" ]]; then
+    fpath=("$HOME/.local/share/zsh/completions" $fpath)
+    _comp_dirs+=("$HOME/.local/share/zsh/completions")
+fi
+
 # 用户级 zsh-completions（例如 Ubuntu/WSL 下无 apt 包时 clone 到此处）
 if [[ -d "$HOME/.local/share/zsh/plugins/zsh-completions/src" ]]; then
     fpath=("$HOME/.local/share/zsh/plugins/zsh-completions/src" $fpath)
@@ -147,6 +166,14 @@ zstyle ':completion:*' menu select
 # 直接删掉反而会让补全菜单变成纯文本，所以保留并把空值显式化。
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS:-''}
 
+# SSH/SCP/rsync 补全：优先读取 ~/.ssh/config 里的 Host（过滤通配符与 /etc/hosts 噪点）
+_ssh_config_hosts() {
+    local -a files=(~/.ssh/config(N.) ~/.ssh/config.d/*(N.))
+    (( ${#files} )) || return
+    reply=(${=${${(M)${(f)"$(cat "${files[@]}" 2>/dev/null)"}:#[Hh][Oo][Ss][Tt] *}#[Hh][Oo][Ss][Tt] }:#*[\*\?]*})
+}
+zstyle -e ':completion:*:(ssh|scp|sftp|rsync):*:hosts' hosts _ssh_config_hosts
+
 # =============================================================================
 # 5. 插件加载
 # =============================================================================
@@ -182,9 +209,73 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 _load_plugin "zsh-autosuggestions"
 
-# Catppuccin Latte 主题（必须在 zsh-syntax-highlighting 之前加载；frappe 同目录保留）
-[[ -f ~/.config/zsh/catppuccin_latte-zsh-syntax-highlighting.zsh ]] && \
-    source ~/.config/zsh/catppuccin_latte-zsh-syntax-highlighting.zsh
+# 主题联动：同步切换 Starship + zsh-syntax-highlighting + fzf（Catppuccin Latte / Frappé）
+# 状态存在 ~/.cache/zsh/theme，不污染 git 仓库；零外部子进程开销。
+_apply_theme() {
+    local flavor="${1:-latte}"
+    local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+    local hl_theme="$HOME/.config/zsh/catppuccin_${flavor}-zsh-syntax-highlighting.zsh"
+
+    [[ -f "$hl_theme" ]] && source "$hl_theme"
+
+    if [[ "$flavor" == "frappe" ]]; then
+        export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --border \
+--color=bg+:#414559,bg:#303446,spinner:#f2d5cf,hl:#e78284 \
+--color=fg:#c6d0f5,header:#e78284,info:#ca9ee6,pointer:#f2d5cf \
+--color=marker:#babbf1,fg+:#c6d0f5,prompt:#ca9ee6,hl+:#e78284 \
+--color=selected-bg:#51576d --color=border:#737994,label:#c6d0f5"
+        if [[ -r "$HOME/.config/starship.toml" ]]; then
+            local frappe_cfg="$cache_dir/starship-frappe.toml"
+            if [[ ! -s "$frappe_cfg" || "$HOME/.config/starship.toml" -nt "$frappe_cfg" ]]; then
+                mkdir -p "$cache_dir"
+                local _cfg="$(<"$HOME/.config/starship.toml")"
+                print -r -- "${_cfg/palette = \"catppuccin_latte\"/palette = \"catppuccin_frappe\"}" >| "$frappe_cfg"
+            fi
+            export STARSHIP_CONFIG="$frappe_cfg"
+        fi
+    else
+        export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --border \
+--color=bg+:#ccd0da,bg:#eff1f5,spinner:#dc8a78,hl:#d20f39 \
+--color=fg:#4c4f69,header:#d20f39,info:#8839ef,pointer:#dc8a78 \
+--color=marker:#7287fd,fg+:#4c4f69,prompt:#8839ef,hl+:#d20f39 \
+--color=selected-bg:#bcc0cc --color=border:#9ca0b0,label:#4c4f69"
+        unset STARSHIP_CONFIG
+    fi
+}
+
+theme() {
+    local cache_file="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/theme"
+    local arg="${1:-}"
+    case "$arg" in
+        latte|light)
+            mkdir -p "${cache_file:h}"
+            print -r -- "latte" >| "$cache_file"
+            _apply_theme latte
+            echo "Theme switched to Catppuccin Latte (light)"
+            ;;
+        frappe|dark)
+            mkdir -p "${cache_file:h}"
+            print -r -- "frappe" >| "$cache_file"
+            _apply_theme frappe
+            echo "Theme switched to Catppuccin Frappé (dark)"
+            ;;
+        "")
+            local cur="latte"
+            [[ -r "$cache_file" ]] && cur="$(<"$cache_file")"
+            echo "Current theme: $cur (usage: theme latte|frappe|light|dark)"
+            ;;
+        *)
+            echo "Usage: theme [latte|frappe|light|dark]" >&2
+            return 1
+            ;;
+    esac
+}
+
+# 读取持久化主题（默认 latte），必须在 zsh-syntax-highlighting 之前执行
+_zsh_theme="latte"
+[[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/theme" ]] && _zsh_theme="$(<"${XDG_CACHE_HOME:-$HOME/.cache}/zsh/theme")"
+_apply_theme "$_zsh_theme"
+unset _zsh_theme
 
 # zsh-syntax-highlighting: 命令语法高亮（使用 Catppuccin 配色）
 _load_plugin "zsh-syntax-highlighting"
@@ -225,6 +316,51 @@ bindkey '^[[4~' end-of-line
 # Delete 键
 bindkey '^[[3~' delete-char
 
+# Ctrl+X Ctrl+E：用 $EDITOR（vim）编辑当前长命令行，保存退出即执行
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey '^X^E' edit-command-line
+
+# 双击 Esc：行首自动补/取消 sudo（空行时拉取上一条命令补 sudo）
+_sudo_command_line() {
+    [[ -z "$BUFFER" ]] && LBUFFER="$(fc -ln -1)"
+    if [[ "$BUFFER" == sudo\ * ]]; then
+        if [[ "$LBUFFER" == sudo\ * ]]; then
+            LBUFFER="${LBUFFER#sudo }"
+        else
+            BUFFER="${BUFFER#sudo }"
+        fi
+    else
+        LBUFFER="sudo $LBUFFER"
+    fi
+}
+zle -N _sudo_command_line
+bindkey '\e\e' _sudo_command_line
+
+# fzf：Ctrl+R 历史模糊搜索 / Ctrl+T 文件 / Alt+C 目录（按二进制 mtime 缓存初始化脚本）
+if [[ -o interactive ]] && (( $+commands[fzf] )); then
+    _fzf_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/fzf-init.zsh"
+    _fzf_bin="$commands[fzf]"
+    if [[ ! -s "$_fzf_cache" || "$_fzf_bin" -nt "$_fzf_cache" ]]; then
+        mkdir -p "${_fzf_cache:h}"
+        fzf --zsh >| "$_fzf_cache" 2>/dev/null || rm -f "$_fzf_cache"
+    fi
+    [[ -s "$_fzf_cache" ]] && source "$_fzf_cache"
+    unset _fzf_cache _fzf_bin
+fi
+
+# zoxide：智能目录跳转 z / zi（按二进制 mtime 缓存初始化脚本）
+if [[ -o interactive ]] && (( $+commands[zoxide] )); then
+    _zoxide_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zoxide-init.zsh"
+    _zoxide_bin="$commands[zoxide]"
+    if [[ ! -s "$_zoxide_cache" || "$_zoxide_bin" -nt "$_zoxide_cache" ]]; then
+        mkdir -p "${_zoxide_cache:h}"
+        zoxide init zsh >| "$_zoxide_cache"
+    fi
+    source "$_zoxide_cache"
+    unset _zoxide_cache _zoxide_bin
+fi
+
 # =============================================================================
 # 7. 别名
 # =============================================================================
@@ -244,6 +380,65 @@ alias ll='ls -lah'
 alias la='ls -A'
 alias ..='cd ..'
 alias ...='cd ../..'
+
+# kubectl 0ms 简写（复用已有静态 _kubectl 补全，不跑动态 eval）
+if (( $+commands[kubectl] )); then
+    alias k='kubectl'
+    compdef k=kubectl 2>/dev/null
+fi
+
+# kc：安全切换 ~/.kube 下的多份 kubeconfig（永远导出绝对路径，避免 ~ 未展开陷阱）
+kc() {
+    local kube_dir="$HOME/.kube"
+    if [[ $# -eq 0 ]]; then
+        echo "KUBECONFIG: ${KUBECONFIG:-<default: $kube_dir/config>}"
+        (( $+commands[kubectl] )) && echo "Context:    $(kubectl config current-context 2>/dev/null || echo '<none>')"
+        echo "Available:"
+        local f
+        for f in "$kube_dir"/*(N.); do
+            echo "  - ${f:t}"
+        done
+        return 0
+    fi
+    if [[ "$1" == "-" || "$1" == "unset" ]]; then
+        unset KUBECONFIG
+        echo "KUBECONFIG unset (fallback to $kube_dir/config)"
+        return 0
+    fi
+    local target=""
+    if [[ -f "$1" ]]; then
+        target="${1:A}"
+    elif [[ -f "$kube_dir/$1" ]]; then
+        target="$kube_dir/$1"
+    elif [[ -f "$kube_dir/$1.conf" ]]; then
+        target="$kube_dir/$1.conf"
+    elif [[ -f "$kube_dir/$1.yml" ]]; then
+        target="$kube_dir/$1.yml"
+    else
+        echo "kc: kubeconfig not found: $1" >&2
+        return 1
+    fi
+    export KUBECONFIG="$target"
+    echo "KUBECONFIG=$KUBECONFIG"
+    (( $+commands[kubectl] )) && echo "Context:    $(kubectl config current-context 2>/dev/null || echo '<none>')"
+}
+_kc() {
+    local -a files
+    files=(${HOME}/.kube/*(N.:t) -)
+    _describe 'kubeconfig' files
+}
+compdef _kc kc 2>/dev/null
+
+# yazi 包装函数：退出时自动 cd 到 yazi 停留的目录（按 Q 保持原目录）
+if (( $+commands[yazi] )); then
+    y() {
+        local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+        yazi "$@" --cwd-file="$tmp"
+        IFS= read -r -d '' cwd < "$tmp"
+        [[ -n "$cwd" && "$cwd" != "$PWD" ]] && builtin cd -- "$cwd"
+        rm -f -- "$tmp"
+    }
+fi
 
 # 加载用户别名文件
 [[ -f ~/.aliases ]] && source ~/.aliases

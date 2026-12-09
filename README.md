@@ -38,7 +38,7 @@ dotfiles/
 ### macOS (Homebrew)
 
 ```bash
-brew install stow starship \
+brew install stow starship zoxide fzf \
     zsh-completions zsh-autosuggestions \
     zsh-history-substring-search zsh-syntax-highlighting
 ```
@@ -47,7 +47,7 @@ brew install stow starship \
 
 ```bash
 sudo apt update
-sudo apt install -y locales zsh zsh-autosuggestions zsh-syntax-highlighting starship stow
+sudo apt install -y locales zsh zsh-autosuggestions zsh-syntax-highlighting starship stow zoxide fzf
 sudo locale-gen en_US.UTF-8
 
 # Ubuntu apt 未收录以下两项，放到用户目录兜底
