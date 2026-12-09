@@ -35,11 +35,11 @@ format = '[$symbol$context(\($namespace\))]($style) '
 detect_env_vars = ['KUBECONFIG']
 
 [[kubernetes.contexts]]
-context_pattern = '.*(ro|readonly).*'
+context_pattern = '(|.*[-_/.@])([rR][oO]|[rR][eE][aA][dD][oO][nN][lL][yY])(|[-_/.@].*)'
 style = "bold green"
 
 [[kubernetes.contexts]]
-context_pattern = '.*(prod|prd).*'
+context_pattern = '(|.*[-_/.@])([pP][rR][oO][dD]|[pP][rR][dD])(|[-_/.@].*)'
 style = "bold red"
 
 [git_branch]
