@@ -28,7 +28,7 @@ dotfiles/
 
 ## 主题
 
-- **提示符**：[Starship](https://starship.rs) + [Catppuccin Frappé](https://github.com/catppuccin/starship)
+- **提示符**：[Starship](https://starship.rs) + [Catppuccin Latte](https://github.com/catppuccin/starship)（保留 Frappé 色板）
 - **语法高亮**：[Catppuccin Frappé](https://github.com/catppuccin/zsh-syntax-highlighting)
 - **终端**：[Ghostty](https://ghostty.org) + [Catppuccin Frappé](https://github.com/catppuccin/ghostty) + Maple Mono NF CN
 

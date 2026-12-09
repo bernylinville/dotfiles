@@ -1,13 +1,13 @@
 # Starship 配置
 # https://starship.rs/config/
 #
-# 主题: Catppuccin Frappé
+# 主题: Catppuccin Latte（保留 Frappé 色板便于随时切换）
 # https://github.com/catppuccin/starship
 
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# 使用 Catppuccin Frappé 色板
-palette = "catppuccin_frappe"
+# 使用 Catppuccin Latte 色板
+palette = "catppuccin_latte"
 
 # =============================================================================
 # 模块配置
@@ -42,6 +42,38 @@ style = "bold peach"
 
 [golang]
 style = "bold sapphire"
+
+# =============================================================================
+# Catppuccin Latte 色板
+# =============================================================================
+
+[palettes.catppuccin_latte]
+rosewater = "#dc8a78"
+flamingo = "#dd7878"
+pink = "#ea76cb"
+mauve = "#8839ef"
+red = "#d20f39"
+maroon = "#e64553"
+peach = "#fe640b"
+yellow = "#df8e1d"
+green = "#40a02b"
+teal = "#179299"
+sky = "#04a5e5"
+sapphire = "#209fb5"
+blue = "#1e66f5"
+lavender = "#7287fd"
+text = "#4c4f69"
+subtext1 = "#5c5f77"
+subtext0 = "#6c6f85"
+overlay2 = "#7c7f93"
+overlay1 = "#8c8fa1"
+overlay0 = "#9ca0b0"
+surface2 = "#acb0be"
+surface1 = "#bcc0cc"
+surface0 = "#ccd0da"
+base = "#eff1f5"
+mantle = "#e6e9ef"
+crust = "#dce0e8"
 
 # =============================================================================
 # Catppuccin Frappé 色板
