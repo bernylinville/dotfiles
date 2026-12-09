@@ -338,7 +338,7 @@ zle -N _sudo_command_line
 bindkey '\e\e' _sudo_command_line
 
 # fzf：Ctrl+R 历史模糊搜索 / Ctrl+T 文件 / Alt+C 目录（按二进制 mtime 缓存初始化脚本）
-if [[ -o interactive ]] && (( $+commands[fzf] )); then
+if [[ -o interactive && -o zle ]] && (( $+commands[fzf] )); then
     _fzf_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/fzf-init.zsh"
     _fzf_bin="$commands[fzf]"
     if [[ ! -s "$_fzf_cache" || "$_fzf_bin" -nt "$_fzf_cache" ]]; then
