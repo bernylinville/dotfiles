@@ -17,6 +17,7 @@ dotfiles/
 │   ├── .zprofile
 │   ├── .zshrc
 │   └── .config/zsh/
+│       ├── catppuccin_latte-zsh-syntax-highlighting.zsh
 │       └── catppuccin_frappe-zsh-syntax-highlighting.zsh
 ├── starship/                   # starship 配置（stow 包）
 │   └── .config/starship.toml
@@ -29,7 +30,7 @@ dotfiles/
 ## 主题
 
 - **提示符**：[Starship](https://starship.rs) + [Catppuccin Latte](https://github.com/catppuccin/starship)（保留 Frappé 色板）
-- **语法高亮**：[Catppuccin Frappé](https://github.com/catppuccin/zsh-syntax-highlighting)
+- **语法高亮**：[Catppuccin Latte](https://github.com/catppuccin/zsh-syntax-highlighting)（保留 Frappé 主题）
 - **终端**：[Ghostty](https://ghostty.org) + [Catppuccin Frappé](https://github.com/catppuccin/ghostty) + Maple Mono NF CN
 
 ## 前置依赖

@@ -182,9 +182,9 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 _load_plugin "zsh-autosuggestions"
 
-# Catppuccin Frappé 主题（必须在 zsh-syntax-highlighting 之前加载）
-[[ -f ~/.config/zsh/catppuccin_frappe-zsh-syntax-highlighting.zsh ]] && \
-    source ~/.config/zsh/catppuccin_frappe-zsh-syntax-highlighting.zsh
+# Catppuccin Latte 主题（必须在 zsh-syntax-highlighting 之前加载；frappe 同目录保留）
+[[ -f ~/.config/zsh/catppuccin_latte-zsh-syntax-highlighting.zsh ]] && \
+    source ~/.config/zsh/catppuccin_latte-zsh-syntax-highlighting.zsh
 
 # zsh-syntax-highlighting: 命令语法高亮（使用 Catppuccin 配色）
 _load_plugin "zsh-syntax-highlighting"
@@ -254,7 +254,7 @@ alias ...='cd ../..'
 
 # Starship: 跨 shell 的现代化提示符
 # 配置文件: ~/.config/starship.toml (通过 stow 管理)
-# 主题: Catppuccin Frappé
+# 主题: Catppuccin Latte
 if [[ "$TERM" != "dumb" && -o interactive ]] && command -v starship &>/dev/null; then
     _starship_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/starship-init.zsh"
     _starship_bin="$(command -v starship)"
